@@ -192,9 +192,9 @@ struct Patch_Test final : public I_Test
         switch (marker)
         {
         case 2: // co-normal derivatives on the bottom
-            return - k * exact_der.at(2).array();
+            return -k * exact_der.at(2).array();
         case 4: // co-normal derivatives on the right
-            return  k * exact_der.at(1).array();
+            return k * exact_der.at(1).array();
         default:
             throw std::runtime_error("not valid marker");
         }
@@ -226,7 +226,7 @@ struct Patch_Test final : public I_Test
         for (int i = 0; i < max_order; ++i)
             derivatives.array() *= polynomial;
 
-        return { derivatives, derivatives, derivatives };
+        return {derivatives, derivatives, derivatives};
     }
 };
 // ***************************************************************************
@@ -356,25 +356,19 @@ struct Parabolic_Problem final : public I_Test
 
     Eigen::VectorXd exact_solution(const Eigen::MatrixXd &points, const double &time_value) const
     {
-        return sin(std::numbers::pi * points.row(0).array()) *
-            sin(std::numbers::pi * points.row(1).array()) *
-            sin(std::numbers::pi * points.row(2).array()) *
-            exp(time_value) +
+        return sin(std::numbers::pi * points.row(0).array()) * sin(std::numbers::pi * points.row(1).array()) *
+                   sin(std::numbers::pi * points.row(2).array()) * exp(time_value) +
                (K - 1.0);
     }
 
     std::array<Eigen::VectorXd, 3> exact_derivative_solution(const Eigen::MatrixXd &points, const double &time_value) const
     {
         return {std::numbers::pi * cos(std::numbers::pi * points.row(0).array()) *
-                    sin(std::numbers::pi * points.row(1).array()) *
-              sin(std::numbers::pi * points.row(2).array()) * exp(time_value),
+                    sin(std::numbers::pi * points.row(1).array()) * sin(std::numbers::pi * points.row(2).array()) * exp(time_value),
                 std::numbers::pi * sin(std::numbers::pi * points.row(0).array()) *
-                    cos(std::numbers::pi * points.row(1).array()) *
-              sin(std::numbers::pi * points.row(2).array()) * exp(time_value),
-              std::numbers::pi * sin(std::numbers::pi * points.row(0).array()) *
-                  sin(std::numbers::pi * points.row(1).array()) *
-            cos(std::numbers::pi * points.row(2).array()) * exp(time_value)
-        };
+                    cos(std::numbers::pi * points.row(1).array()) * sin(std::numbers::pi * points.row(2).array()) * exp(time_value),
+                std::numbers::pi * sin(std::numbers::pi * points.row(0).array()) * sin(std::numbers::pi * points.row(1).array()) *
+                    cos(std::numbers::pi * points.row(2).array()) * exp(time_value)};
     }
 };
 // ***************************************************************************
