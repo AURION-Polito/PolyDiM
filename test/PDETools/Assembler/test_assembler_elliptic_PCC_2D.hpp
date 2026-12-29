@@ -55,11 +55,12 @@ namespace Polydim
                                                                   domain,
                                                                   0.1,
                                                                   mesh);
+      Gedim::MeshUtilities::ComputeCell1DCell2DNeighbours(mesh);
 
       const double a = 2.0;
       const std::array<double, 3> b = {0.1, 0.02, 0.01};
       const double c = 3.0;
-      const unsigned int method_order = 3;
+      const unsigned int method_order = 1;
 
       const auto trial_reference_element_data =
           Polydim::PDETools::LocalSpace_PCC_2D::CreateReferenceElement(Polydim::PDETools::LocalSpace_PCC_2D::MethodTypes::FEM_PCC,
@@ -290,12 +291,14 @@ namespace Polydim
         const auto a_posteriori_error = PDETools::Assembler_Utilities::PCC_2D::compute_elliptic_a_posteriori_error(geometry_utilities,
                                                                                                                    mesh,
                                                                                                                    mesh_geometric_data,
+                                                                                                                   trial_mesh_dofs_info,
                                                                                                                    trial_dofs_data,
                                                                                                                    trial_reference_element_data,
                                                                                                                    diffusion_term_function,
                                                                                                                    advection_term_function,
                                                                                                                    reaction_term_function,
                                                                                                                    source_term_function,
+                                                                                                                   weak_term_function,
                                                                                                                    numeric_solution,
                                                                                                                    strong_solution);
 
