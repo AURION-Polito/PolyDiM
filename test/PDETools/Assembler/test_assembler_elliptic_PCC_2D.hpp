@@ -61,6 +61,7 @@ namespace Polydim
       const std::array<double, 3> b = {0.1, 0.02, 0.01};
       const double c = 3.0;
       const unsigned int method_order = 3;
+      const unsigned int solution_order = method_order;
 
       const auto trial_reference_element_data =
           Polydim::PDETools::LocalSpace_PCC_2D::CreateReferenceElement(Polydim::PDETools::LocalSpace_PCC_2D::MethodTypes::FEM_PCC,
@@ -96,40 +97,39 @@ namespace Polydim
           Polydim::PDETools::LocalSpace_PCC_2D::SetMeshDOFsInfo(test_reference_element_data, mesh, boundary_info);
       const auto test_dofs_data = dofManager.CreateDOFs_2D(test_mesh_dofs_info, mesh_connectivity_data);
 
-      auto exact_solution_function = [&method_order, &a, &b, &c](const double &x, const double &y, const double &z) {
+      auto exact_solution_function = [&solution_order, &a, &b, &c](const double &x, const double &y, const double &z) {
         const double polynomial = x + y + 0.5;
 
         double result = 1.0;
-        for (int i = 0; i < method_order; ++i)
+        for (int i = 0; i < solution_order; ++i)
           result *= polynomial;
 
         return result;
       };
 
-      auto exact_gradient_solution_function = [&method_order, &a, &b, &c](const double &x, const double &y, const double &z) {
+      auto exact_gradient_solution_function = [&solution_order, &a, &b, &c](const double &x, const double &y, const double &z) {
         const double polynomial = x + y + 0.5;
 
-        double result = method_order;
-        const int max_order = method_order - 1;
+        double result = solution_order;
+        const int max_order = solution_order - 1;
         for (int i = 0; i < max_order; ++i)
           result *= polynomial;
 
         return std::array<double, 3>({result, result, 0.0});
       };
 
-      auto exact_laplacian_solution_function = [&method_order, &a, &b, &c](const double &x, const double &y, const double &z) {
-        double result = 2.0 * method_order * (method_order - 1);
+      auto exact_laplacian_solution_function = [&solution_order, &a, &b, &c](const double &x, const double &y, const double &z) {
+        double result = 2.0 * solution_order * (solution_order - 1);
         const double polynomial = x + y + 0.5;
 
-        const int max_order = method_order - 2;
+        const int max_order = solution_order - 2;
         for (int i = 0; i < max_order; ++i)
           result *= polynomial;
 
         return result;
       };
 
-      auto source_term_function = [&method_order,
-                                  &a,
+      auto source_term_function = [&a,
                                   &b,
                                   &c,
                                   &exact_solution_function,
