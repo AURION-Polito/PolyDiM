@@ -60,7 +60,7 @@ namespace Polydim
       const double a = 2.0;
       const std::array<double, 3> b = {0.1, 0.02, 0.01};
       const double c = 3.0;
-      const unsigned int method_order = 1;
+      const unsigned int method_order = 3;
 
       const auto trial_reference_element_data =
           Polydim::PDETools::LocalSpace_PCC_2D::CreateReferenceElement(Polydim::PDETools::LocalSpace_PCC_2D::MethodTypes::FEM_PCC,
@@ -392,6 +392,7 @@ namespace Polydim
         ASSERT_TRUE((numeric_solution - exact_solution.function_dofs).norm() < 1.0e-13 * exact_solution.function_dofs.norm());
         ASSERT_TRUE(error_L2.error_L2 < 1.0e-13 * error_L2.exact_norm_L2);
         ASSERT_TRUE(error_H1.error_H1 < 1.0e-13 * error_H1.exact_norm_H1);
+        ASSERT_TRUE(a_posteriori_error.estimator < 1.0e-13 * error_H1.exact_norm_H1);
       }
     }
 
