@@ -315,6 +315,20 @@ namespace Polydim
                                                                                                                    weak_term_function,
                                                                                                                    numeric_solution,
                                                                                                                    strong_solution);
+        const auto a_posteriori_on_DOFs = PDETools::Assembler_Utilities::PCC_2D::project_function_from_cell2Ds_to_cell0Ds(geometry_utilities,
+                                                                                                                          mesh,
+                                                                                                                          mesh_geometric_data,
+                                                                                                                          trial_dofs_data,
+                                                                                                                          test_dofs_data,
+                                                                                                                          trial_reference_element_data,
+                                                                                                                          test_reference_element_data,
+                                                                                                                          a_posteriori_error.cell2Ds_estimator);
+
+        const auto a_posteriori_on_cell0Ds =
+            PDETools::Assembler_Utilities::PCC_2D::extract_solution_on_cell0Ds(mesh,
+                                                                               trial_dofs_data,
+                                                                               a_posteriori_on_DOFs.function_dofs,
+                                                                               a_posteriori_on_DOFs.function_strong);
 
 
         {
@@ -359,6 +373,10 @@ namespace Polydim
                                   Gedim::VTPProperty::Formats::Cells,
                                   static_cast<unsigned int>(a_posteriori_error.cell2Ds_estimator.size()),
                                   a_posteriori_error.cell2Ds_estimator.data()},
+                                 {"eta_estimator_cell0Ds",
+                                  Gedim::VTPProperty::Formats::Points,
+                                  static_cast<unsigned int>(a_posteriori_on_cell0Ds.numeric_solution.size()),
+                                  a_posteriori_on_cell0Ds.numeric_solution.data()}
                                });
           exporter.Export(exportFolder + "/solution.vtu");
         }
