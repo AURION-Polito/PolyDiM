@@ -412,6 +412,7 @@ namespace Polydim
 
         ASSERT_TRUE((strong_solution - exact_solution.function_strong).norm() < 1.0e-13 * exact_solution.function_strong.norm());
         ASSERT_TRUE((numeric_solution - exact_solution.function_dofs).norm() < 1.0e-13 * exact_solution.function_dofs.norm());
+        ASSERT_TRUE((u_on_cell2Ds.cell2Ds_values - exact_u_on_cell2Ds.cell2Ds_values).norm() < 1.0e-13 * exact_u_on_cell2Ds.cell2Ds_values.norm());
         ASSERT_TRUE(error_L2.error_L2 < 1.0e-13 * error_L2.exact_norm_L2);
         ASSERT_TRUE(error_H1.error_H1 < 1.0e-13 * error_H1.exact_norm_H1);
         ASSERT_TRUE(a_posteriori_error.estimator < 1.0e-13 * error_H1.exact_norm_H1);
