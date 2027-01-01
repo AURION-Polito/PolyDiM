@@ -315,15 +315,20 @@ namespace Polydim
                                                                                                                    weak_term_function,
                                                                                                                    numeric_solution,
                                                                                                                    strong_solution);
+        const auto projector_on_DOFs = PDETools::Assembler_Utilities::PCC_2D::compute_projector_from_cell2Ds_to_dofs(geometry_utilities,
+                                                                                                                     mesh,
+                                                                                                                     mesh_geometric_data,
+                                                                                                                     trial_dofs_data,
+                                                                                                                     trial_reference_element_data);
+
         const auto a_posteriori_on_DOFs_full = PDETools::Assembler_Utilities::PCC_2D::project_function_from_cell2Ds_to_dofs(geometry_utilities,
-                                                                                                                       mesh,
-                                                                                                                       mesh_geometric_data,
-                                                                                                                       trial_dofs_data,
-                                                                                                                       test_dofs_data,
-                                                                                                                       trial_reference_element_data,
-                                                                                                                       test_reference_element_data,
-                                                                                                                       a_posteriori_error.cell2Ds_estimator,
-                                                                                                                       PDETools::Assembler_Utilities::PCC_2D::DOFsProjectionTypes::Full);
+                                                                                                                            mesh,
+                                                                                                                            mesh_geometric_data,
+                                                                                                                            trial_dofs_data,
+                                                                                                                            trial_reference_element_data,
+                                                                                                                            a_posteriori_error.cell2Ds_estimator,
+                                                                                                                            projector_on_DOFs,
+                                                                                                                            PDETools::Assembler_Utilities::PCC_2D::Project_On_DOFs_Data::DOFsProjectionTypes::Full);
 
         const auto a_posteriori_full_on_cell0Ds =
             PDETools::Assembler_Utilities::PCC_2D::extract_solution_on_cell0Ds(mesh,
@@ -333,14 +338,13 @@ namespace Polydim
 
 
         const auto a_posteriori_on_DOFs_ml = PDETools::Assembler_Utilities::PCC_2D::project_function_from_cell2Ds_to_dofs(geometry_utilities,
-                                                                                                                       mesh,
-                                                                                                                       mesh_geometric_data,
-                                                                                                                       trial_dofs_data,
-                                                                                                                       test_dofs_data,
-                                                                                                                       trial_reference_element_data,
-                                                                                                                       test_reference_element_data,
-                                                                                                                       a_posteriori_error.cell2Ds_estimator,
-                                                                                                                       PDETools::Assembler_Utilities::PCC_2D::DOFsProjectionTypes::MassLumping);
+                                                                                                                          mesh,
+                                                                                                                          mesh_geometric_data,
+                                                                                                                          trial_dofs_data,
+                                                                                                                          trial_reference_element_data,
+                                                                                                                          a_posteriori_error.cell2Ds_estimator,
+                                                                                                                          projector_on_DOFs,
+                                                                                                                          PDETools::Assembler_Utilities::PCC_2D::Project_On_DOFs_Data::DOFsProjectionTypes::MassLumping);
 
         const auto a_posteriori_ml_on_cell0Ds =
             PDETools::Assembler_Utilities::PCC_2D::extract_solution_on_cell0Ds(mesh,
