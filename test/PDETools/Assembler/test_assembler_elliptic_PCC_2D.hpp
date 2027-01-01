@@ -61,7 +61,7 @@ namespace Polydim
       const std::array<double, 3> b = {0.1, 0.02, 0.01};
       const double c = 3.0;
       const unsigned int method_order = 3;
-      const unsigned int solution_order = method_order;
+      const unsigned int solution_order = method_order + 2;
 
       const auto trial_reference_element_data =
           Polydim::PDETools::LocalSpace_PCC_2D::CreateReferenceElement(Polydim::PDETools::LocalSpace_PCC_2D::MethodTypes::FEM_PCC,
