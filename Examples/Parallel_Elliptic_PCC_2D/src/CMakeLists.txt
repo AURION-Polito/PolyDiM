@@ -5,6 +5,7 @@ list(APPEND src_headers ${CMAKE_CURRENT_SOURCE_DIR}/test_definition.hpp)
 
 list(APPEND src_sources ${CMAKE_CURRENT_SOURCE_DIR}/assembler.cpp)
 list(APPEND src_sources ${CMAKE_CURRENT_SOURCE_DIR}/program_utilities.cpp)
+list(APPEND src_sources ${CMAKE_CURRENT_SOURCE_DIR}/program_utilities_split_mesh_among_processes.cpp)
 
 list(APPEND src_includes ${CMAKE_CURRENT_SOURCE_DIR})
 

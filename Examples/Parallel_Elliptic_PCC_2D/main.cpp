@@ -25,8 +25,6 @@ int main(int argc, char **argv)
                                                                argv);
 
   const auto& process = Gedim::MpiParallelEnvironment::Process();
-  process.Summary();
-
 
   Polydim::examples::Parallel_Elliptic_PCC_2D::Program_configuration config;
 
@@ -66,8 +64,8 @@ int main(int argc, char **argv)
   const auto domain = test->domain();
   const auto boundary_info = test->boundary_info();
 
-  // export domain
-  if (config.ExportFormat()[1])
+  if (config.ExportFormat()[1] &&
+      process.Rank() == 0)
   {
     Gedim::VTKUtilities vtkUtilities;
     vtkUtilities.AddPolygon(domain.vertices);
@@ -92,8 +90,8 @@ int main(int argc, char **argv)
   Gedim::Profiler::StopTime("CreateMesh");
   Gedim::Output::PrintStatusProgram("CreateMesh");
 
-  // Export the domain mesh
-  if (config.ExportFormat()[1])
+  if (config.ExportFormat()[1] &&
+      process.Rank() == 0)
   {
     Gedim::External::MeshUtilities::ExportMeshToVTU(mesh, exportVtuFolder, "Domain_Mesh");
     Gedim::Output::PrintGenericMessage(Gedim::Output::MagentaColor + "Mesh is exported in: " + exportVtuFolder +
@@ -101,7 +99,8 @@ int main(int argc, char **argv)
                                        true);
   }
 
-  if (config.ExportFormat()[0])
+  if (config.ExportFormat()[0] &&
+      process.Rank() == 0)
   {
     const std::string exportMeshFolder = exportCsvFolder + "/Mesh";
     Gedim::Output::CreateFolder(exportMeshFolder);
@@ -115,6 +114,28 @@ int main(int argc, char **argv)
                                        Gedim::Output::EndColor,
                                        true);
   }
+
+  Gedim::Output::PrintGenericMessage("SplitMesh...", true);
+  Gedim::Profiler::StartTime("SplitMesh");
+
+  Polydim::examples::Parallel_Elliptic_PCC_2D::program_utilities::split_mesh_among_processes(mesh);
+
+  if (config.ExportFormat()[1])
+  {
+    const std::string mesh_export_folder = exportVtuFolder + "/" +
+                                           "mesh_split" + "/" +
+                                           "process_" + std::to_string(process.Rank());
+    Gedim::Output::CreateFolder(mesh_export_folder);
+    Gedim::External::MeshUtilities::ExportMeshToVTU(mesh, mesh_export_folder, "Domain_Mesh");
+    Gedim::Output::PrintGenericMessage(Gedim::Output::MagentaColor +
+                                       "Mesh is exported in: " +
+                                       exportVtuFolder +
+                                       Gedim::Output::EndColor,
+                                       false);
+  }
+
+  Gedim::Profiler::StopTime("SplitMesh");
+  Gedim::Output::PrintStatusProgram("SplitMesh");
 
   Gedim::Output::PrintGenericMessage("ComputeGeometricProperties...", true);
   Gedim::Profiler::StartTime("ComputeGeometricProperties");
