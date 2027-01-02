@@ -59,7 +59,7 @@ void export_performance(const Program_configuration &config,
                         const Assembler::Performance_Data &performance_data,
                         const std::string &exportFolder);
 
-void split_mesh_among_processes(Gedim::IMeshDAO& mesh);
+std::vector<unsigned int> split_mesh_among_processes(Gedim::IMeshDAO& mesh);
 
 } // namespace program_utilities
 } // namespace Parallel_Elliptic_PCC_2D

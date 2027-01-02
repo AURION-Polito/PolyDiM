@@ -118,7 +118,7 @@ int main(int argc, char **argv)
   Gedim::Output::PrintGenericMessage("SplitMesh...", true);
   Gedim::Profiler::StartTime("SplitMesh");
 
-  Polydim::examples::Parallel_Elliptic_PCC_2D::program_utilities::split_mesh_among_processes(mesh);
+  const auto partition = Polydim::examples::Parallel_Elliptic_PCC_2D::program_utilities::split_mesh_among_processes(mesh);
 
   if (config.ExportFormat()[1])
   {
