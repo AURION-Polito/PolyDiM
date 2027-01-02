@@ -86,6 +86,7 @@ int main(int argc, char **argv)
   Gedim::MeshMatricesDAO mesh(meshData);
 
   Polydim::examples::Parallel_Elliptic_PCC_2D::program_utilities::create_domain_mesh(config, domain, mesh);
+  Gedim::MeshUtilities::ComputeCell1DCell2DNeighbours(mesh);
 
   Gedim::Profiler::StopTime("CreateMesh");
   Gedim::Output::PrintStatusProgram("CreateMesh");

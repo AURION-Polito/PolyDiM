@@ -12,6 +12,7 @@
 #include "program_utilities.hpp"
 #include "MpiParallelEnvironment.hpp"
 #include "MetisUtilities.hpp"
+#include "GraphUtilities.hpp"
 #include "VTKUtilities.hpp"
 
 namespace Polydim
@@ -27,7 +28,8 @@ namespace Polydim
         {
           const auto& process = Gedim::MpiParallelEnvironment::Process();
 
-          std::vector<unsigned int> partitions;
+          std::vector<unsigned int> partitions(mesh.Cell2DTotalNumber(),
+                                               0);
 
           if (process.Rank() == 0)
           {
@@ -48,7 +50,7 @@ namespace Polydim
 
             {
               std::string export_folder = "./TEST";
-              Gedim::Output::CreateFolder(export_folder):
+              Gedim::Output::CreateFolder(export_folder);
 
               Eigen::MatrixXd graphVertices = Eigen::MatrixXd::Zero(3, mesh.Cell2DTotalNumber());
               for (unsigned int c = 0; c < mesh.Cell2DTotalNumber(); c++)
