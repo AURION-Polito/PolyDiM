@@ -16,194 +16,205 @@
 #include "VtkMeshExporter.hpp"
 #include "program_utilities.hpp"
 #include "test_definition.hpp"
+#include "MpiParallelEnvironment.hpp"
+#include "MpiProcess.hpp"
 
 int main(int argc, char **argv)
 {
-    Polydim::examples::Parallel_Elliptic_PCC_2D::Program_configuration config;
+  Gedim::MpiParallelEnvironment::Initialize<Gedim::MpiProcess>(argc,
+                                                               argv);
 
-    if (!Gedim::Output::FileExists("./Parameters.ini"))
-        Gedim::Configurations::ExportToIni("./Parameters.ini", false);
-    else
-        Gedim::Configurations::InitializeFromIni("./Parameters.ini");
+  const auto& process = Gedim::MpiParallelEnvironment::Process();
+  process.Summary();
 
-    Gedim::Configurations::Initialize(argc, argv);
 
-    /// Create folders
-    const std::string exportFolder = config.ExportFolder();
-    Gedim::Output::CreateFolder(exportFolder);
+  Polydim::examples::Parallel_Elliptic_PCC_2D::Program_configuration config;
 
-    const std::string exportCsvFolder = exportFolder + "/Csv";
-    Gedim::Output::CreateFolder(exportCsvFolder);
-    const std::string exportVtuFolder = exportFolder + "/Paraview";
-    Gedim::Output::CreateFolder(exportVtuFolder);
+  if (!Gedim::Output::FileExists("./Parameters.ini"))
+    Gedim::Configurations::ExportToIni("./Parameters.ini", false);
+  else
+    Gedim::Configurations::InitializeFromIni("./Parameters.ini");
 
-    const std::string logFolder = exportFolder + "/Log";
+  Gedim::Configurations::Initialize(argc, argv);
 
-    /// Set Profiler
-    Gedim::Profiler::ActivateProfiler = true;
+  /// Create folders
+  const std::string exportFolder = config.ExportFolder();
+  Gedim::Output::CreateFolder(exportFolder);
 
-    /// Set Log folder
-    Gedim::Output::CreateFolder(logFolder);
-    Gedim::LogFile::LogFolder = logFolder;
+  const std::string exportCsvFolder = exportFolder + "/Csv";
+  Gedim::Output::CreateFolder(exportCsvFolder);
+  const std::string exportVtuFolder = exportFolder + "/Paraview";
+  Gedim::Output::CreateFolder(exportVtuFolder);
 
-    /// Export Configuration of the following Run
-    Gedim::Configurations::ExportToIni(exportFolder + "/Parameters.ini", false);
+  const std::string logFolder = exportFolder + "/Log";
 
-    /// Set problem
-    Gedim::Output::PrintGenericMessage("SetProblem...", true);
-    Gedim::Profiler::StartTime("SetProblem");
+  /// Set Profiler
+  Gedim::Profiler::ActivateProfiler = true;
 
-    const auto test = Polydim::examples::Parallel_Elliptic_PCC_2D::program_utilities::create_test(config);
-    const auto domain = test->domain();
-    const auto boundary_info = test->boundary_info();
+  /// Set Log folder
+  Gedim::Output::CreateFolder(logFolder);
+  Gedim::LogFile::LogFolder = logFolder;
 
-    // export domain
-    if (config.ExportFormat()[1])
-    {
-        Gedim::VTKUtilities vtkUtilities;
-        vtkUtilities.AddPolygon(domain.vertices);
-        vtkUtilities.Export(exportVtuFolder + "/Domain.vtu");
-        Gedim::Output::PrintGenericMessage(Gedim::Output::MagentaColor + "Domain is exported in: " + exportVtuFolder +
-                                               "/Domain.vtu" + Gedim::Output::EndColor,
-                                           true);
-    }
+  /// Export Configuration of the following Run
+  Gedim::Configurations::ExportToIni(exportFolder + "/Parameters.ini", false);
 
-    Gedim::Profiler::StopTime("SetProblem");
-    Gedim::Output::PrintStatusProgram("SetProblem");
+  /// Set problem
+  Gedim::Output::PrintGenericMessage("SetProblem...", true);
+  Gedim::Profiler::StartTime("SetProblem");
 
-    /// Create domain mesh
-    Gedim::Output::PrintGenericMessage("CreateMesh...", true);
-    Gedim::Profiler::StartTime("CreateMesh");
+  const auto test = Polydim::examples::Parallel_Elliptic_PCC_2D::program_utilities::create_test(config);
+  const auto domain = test->domain();
+  const auto boundary_info = test->boundary_info();
 
-    Gedim::MeshMatrices meshData;
-    Gedim::MeshMatricesDAO mesh(meshData);
+  // export domain
+  if (config.ExportFormat()[1])
+  {
+    Gedim::VTKUtilities vtkUtilities;
+    vtkUtilities.AddPolygon(domain.vertices);
+    vtkUtilities.Export(exportVtuFolder + "/Domain.vtu");
+    Gedim::Output::PrintGenericMessage(Gedim::Output::MagentaColor + "Domain is exported in: " + exportVtuFolder +
+                                       "/Domain.vtu" + Gedim::Output::EndColor,
+                                       true);
+  }
 
-    Polydim::examples::Parallel_Elliptic_PCC_2D::program_utilities::create_domain_mesh(config, domain, mesh);
+  Gedim::Profiler::StopTime("SetProblem");
+  Gedim::Output::PrintStatusProgram("SetProblem");
 
-    Gedim::Profiler::StopTime("CreateMesh");
-    Gedim::Output::PrintStatusProgram("CreateMesh");
+  /// Create domain mesh
+  Gedim::Output::PrintGenericMessage("CreateMesh...", true);
+  Gedim::Profiler::StartTime("CreateMesh");
 
-    // Export the domain mesh
-    if (config.ExportFormat()[1])
-    {
-        Gedim::External::MeshUtilities::ExportMeshToVTU(mesh, exportVtuFolder, "Domain_Mesh");
-        Gedim::Output::PrintGenericMessage(Gedim::Output::MagentaColor + "Mesh is exported in: " + exportVtuFolder +
-                                               Gedim::Output::EndColor,
-                                           true);
-    }
+  Gedim::MeshMatrices meshData;
+  Gedim::MeshMatricesDAO mesh(meshData);
 
-    if (config.ExportFormat()[0])
-    {
-        const std::string exportMeshFolder = exportCsvFolder + "/Mesh";
-        Gedim::Output::CreateFolder(exportMeshFolder);
+  Polydim::examples::Parallel_Elliptic_PCC_2D::program_utilities::create_domain_mesh(config, domain, mesh);
 
-        const Gedim::MeshFromCsvUtilities csv_utilities;
-        Gedim::MeshFromCsvUtilities::Configuration csv_configuration;
-        csv_configuration.Folder = exportMeshFolder;
-        Gedim::MeshDAOExporterToCsv exporter_to_csv(csv_utilities);
-        exporter_to_csv.Export(csv_configuration, mesh);
-        Gedim::Output::PrintGenericMessage(Gedim::Output::MagentaColor + "Mesh is exported in: " + exportMeshFolder +
-                                               Gedim::Output::EndColor,
-                                           true);
-    }
+  Gedim::Profiler::StopTime("CreateMesh");
+  Gedim::Output::PrintStatusProgram("CreateMesh");
 
-    Gedim::Output::PrintGenericMessage("ComputeGeometricProperties...", true);
-    Gedim::Profiler::StartTime("ComputeGeometricProperties");
+  // Export the domain mesh
+  if (config.ExportFormat()[1])
+  {
+    Gedim::External::MeshUtilities::ExportMeshToVTU(mesh, exportVtuFolder, "Domain_Mesh");
+    Gedim::Output::PrintGenericMessage(Gedim::Output::MagentaColor + "Mesh is exported in: " + exportVtuFolder +
+                                       Gedim::Output::EndColor,
+                                       true);
+  }
 
-    const auto reference_element_data =
-        Polydim::PDETools::LocalSpace_PCC_2D::CreateReferenceElement(config.MethodType(), config.MethodOrder());
+  if (config.ExportFormat()[0])
+  {
+    const std::string exportMeshFolder = exportCsvFolder + "/Mesh";
+    Gedim::Output::CreateFolder(exportMeshFolder);
 
-    const auto meshGeometricData = Polydim::examples::Parallel_Elliptic_PCC_2D::program_utilities::create_domain_mesh_geometric_properties(
-        config,
-        Polydim::PDETools::LocalSpace_PCC_2D::MeshGeometricDataConfigiguration(reference_element_data),
-        mesh);
+    const Gedim::MeshFromCsvUtilities csv_utilities;
+    Gedim::MeshFromCsvUtilities::Configuration csv_configuration;
+    csv_configuration.Folder = exportMeshFolder;
+    Gedim::MeshDAOExporterToCsv exporter_to_csv(csv_utilities);
+    exporter_to_csv.Export(csv_configuration, mesh);
+    Gedim::Output::PrintGenericMessage(Gedim::Output::MagentaColor + "Mesh is exported in: " + exportMeshFolder +
+                                       Gedim::Output::EndColor,
+                                       true);
+  }
 
-    Gedim::Profiler::StopTime("ComputeGeometricProperties");
-    Gedim::Output::PrintStatusProgram("ComputeGeometricProperties");
+  Gedim::Output::PrintGenericMessage("ComputeGeometricProperties...", true);
+  Gedim::Profiler::StartTime("ComputeGeometricProperties");
 
-    /// Initialize Discrete Space
-    Gedim::Output::PrintGenericMessage("CreateDiscreteSpace... ", true);
-    Gedim::Profiler::StartTime("CreateDiscreteSpace");
+  const auto reference_element_data =
+      Polydim::PDETools::LocalSpace_PCC_2D::CreateReferenceElement(config.MethodType(), config.MethodOrder());
 
-    Polydim::PDETools::Mesh::MeshMatricesDAO_mesh_connectivity_data mesh_connectivity_data(mesh);
+  const auto meshGeometricData = Polydim::examples::Parallel_Elliptic_PCC_2D::program_utilities::create_domain_mesh_geometric_properties(
+                                   config,
+                                   Polydim::PDETools::LocalSpace_PCC_2D::MeshGeometricDataConfigiguration(reference_element_data),
+                                   mesh);
 
-    Polydim::PDETools::DOFs::DOFsManager dofManager;
+  Gedim::Profiler::StopTime("ComputeGeometricProperties");
+  Gedim::Output::PrintStatusProgram("ComputeGeometricProperties");
 
-    const auto meshDOFsInfo = Polydim::PDETools::LocalSpace_PCC_2D::SetMeshDOFsInfo(reference_element_data, mesh, boundary_info);
-    const auto dofs_data = dofManager.CreateDOFs_2D(meshDOFsInfo, mesh_connectivity_data);
+  /// Initialize Discrete Space
+  Gedim::Output::PrintGenericMessage("CreateDiscreteSpace... ", true);
+  Gedim::Profiler::StartTime("CreateDiscreteSpace");
 
-    Gedim::Profiler::StopTime("CreateDiscreteSpace");
-    Gedim::Output::PrintStatusProgram("CreateDiscreteSpace");
+  Polydim::PDETools::Mesh::MeshMatricesDAO_mesh_connectivity_data mesh_connectivity_data(mesh);
 
-    Gedim::Output::PrintGenericMessage("AssembleSystem...", true);
-    Gedim::Profiler::StartTime("AssembleSystem");
+  Polydim::PDETools::DOFs::DOFsManager dofManager;
 
-    Polydim::examples::Parallel_Elliptic_PCC_2D::Assembler assembler;
-    auto assembler_data =
-        assembler.Assemble(config, mesh, meshGeometricData, meshDOFsInfo, dofs_data, reference_element_data, *test);
+  const auto meshDOFsInfo = Polydim::PDETools::LocalSpace_PCC_2D::SetMeshDOFsInfo(reference_element_data, mesh, boundary_info);
+  const auto dofs_data = dofManager.CreateDOFs_2D(meshDOFsInfo, mesh_connectivity_data);
 
-    Gedim::Profiler::StopTime("AssembleSystem");
-    Gedim::Output::PrintStatusProgram("AssembleSystem");
+  Gedim::Profiler::StopTime("CreateDiscreteSpace");
+  Gedim::Output::PrintStatusProgram("CreateDiscreteSpace");
 
-    if (dofs_data.NumberDOFs > 0)
-    {
-        Gedim::Output::PrintGenericMessage("Factorize...", true);
-        Gedim::Profiler::StartTime("Factorize");
+  Gedim::Output::PrintGenericMessage("AssembleSystem...", true);
+  Gedim::Profiler::StartTime("AssembleSystem");
 
-        Gedim::Eigen_LUSolver solver;
-        solver.Initialize(assembler_data.globalMatrixA);
+  Polydim::examples::Parallel_Elliptic_PCC_2D::Assembler assembler;
+  auto assembler_data =
+      assembler.Assemble(config, mesh, meshGeometricData, meshDOFsInfo, dofs_data, reference_element_data, *test);
 
-        Gedim::Profiler::StopTime("Factorize");
-        Gedim::Output::PrintStatusProgram("Factorize");
+  Gedim::Profiler::StopTime("AssembleSystem");
+  Gedim::Output::PrintStatusProgram("AssembleSystem");
 
-        Gedim::Output::PrintGenericMessage("Solve...", true);
-        Gedim::Profiler::StartTime("Solve");
+  if (dofs_data.NumberDOFs > 0)
+  {
+    Gedim::Output::PrintGenericMessage("Factorize...", true);
+    Gedim::Profiler::StartTime("Factorize");
 
-        solver.Solve(assembler_data.rightHandSide, assembler_data.solution);
+    Gedim::Eigen_LUSolver solver;
+    solver.Initialize(assembler_data.globalMatrixA);
 
-        Gedim::Profiler::StopTime("Solve");
-        Gedim::Output::PrintStatusProgram("Solve");
-    }
+    Gedim::Profiler::StopTime("Factorize");
+    Gedim::Output::PrintStatusProgram("Factorize");
 
-    Gedim::Output::PrintGenericMessage("ComputeErrors...", true);
-    Gedim::Profiler::StartTime("ComputeErrors");
+    Gedim::Output::PrintGenericMessage("Solve...", true);
+    Gedim::Profiler::StartTime("Solve");
 
-    auto post_process_data =
-        assembler.PostProcessSolution(config, mesh, meshGeometricData, dofs_data, reference_element_data, assembler_data, *test);
+    solver.Solve(assembler_data.rightHandSide, assembler_data.solution);
 
-    Gedim::Profiler::StopTime("ComputeErrors");
-    Gedim::Output::PrintStatusProgram("ComputeErrors");
+    Gedim::Profiler::StopTime("Solve");
+    Gedim::Output::PrintStatusProgram("Solve");
+  }
 
-    Gedim::Output::PrintGenericMessage("ExportSolutionAndErrors...", true);
-    Gedim::Profiler::StartTime("ExportSolutionAndErrors");
+  Gedim::Output::PrintGenericMessage("ComputeErrors...", true);
+  Gedim::Profiler::StartTime("ComputeErrors");
 
-    Polydim::examples::Parallel_Elliptic_PCC_2D::program_utilities::export_solution(config, mesh, dofs_data, assembler_data, post_process_data, exportCsvFolder, exportVtuFolder);
+  auto post_process_data =
+      assembler.PostProcessSolution(config, mesh, meshGeometricData, dofs_data, reference_element_data, assembler_data, *test);
 
-    Polydim::examples::Parallel_Elliptic_PCC_2D::program_utilities::export_dofs(config,
-                                                                       mesh,
-                                                                       meshGeometricData,
-                                                                       meshDOFsInfo,
-                                                                       dofs_data,
-                                                                       reference_element_data,
-                                                                       assembler_data,
-                                                                       post_process_data,
-                                                                       exportVtuFolder);
+  Gedim::Profiler::StopTime("ComputeErrors");
+  Gedim::Output::PrintStatusProgram("ComputeErrors");
 
-    Gedim::Profiler::StopTime("ExportSolutionAndErrors");
-    Gedim::Output::PrintStatusProgram("ExportSolutionAndErrors");
+  Gedim::Output::PrintGenericMessage("ExportSolutionAndErrors...", true);
+  Gedim::Profiler::StartTime("ExportSolutionAndErrors");
 
-    if (config.ComputeMethodPerformance())
-    {
+  Polydim::examples::Parallel_Elliptic_PCC_2D::program_utilities::export_solution(config, mesh, dofs_data, assembler_data, post_process_data, exportCsvFolder, exportVtuFolder);
 
-        Gedim::Output::PrintGenericMessage("ComputeMethodPerformance...", true);
-        Gedim::Profiler::StartTime("ComputeMethodPerformance");
+  Polydim::examples::Parallel_Elliptic_PCC_2D::program_utilities::export_dofs(config,
+                                                                              mesh,
+                                                                              meshGeometricData,
+                                                                              meshDOFsInfo,
+                                                                              dofs_data,
+                                                                              reference_element_data,
+                                                                              assembler_data,
+                                                                              post_process_data,
+                                                                              exportVtuFolder);
 
-        const auto performance = assembler.ComputePerformance(config, mesh, meshGeometricData, reference_element_data);
-        Polydim::examples::Parallel_Elliptic_PCC_2D::program_utilities::export_performance(config, performance, exportCsvFolder);
+  Gedim::Profiler::StopTime("ExportSolutionAndErrors");
+  Gedim::Output::PrintStatusProgram("ExportSolutionAndErrors");
 
-        Gedim::Profiler::StopTime("ComputeMethodPerformance");
-        Gedim::Output::PrintStatusProgram("ComputeMethodPerformance");
-    }
+  if (config.ComputeMethodPerformance())
+  {
 
-    return 0;
+    Gedim::Output::PrintGenericMessage("ComputeMethodPerformance...", true);
+    Gedim::Profiler::StartTime("ComputeMethodPerformance");
+
+    const auto performance = assembler.ComputePerformance(config, mesh, meshGeometricData, reference_element_data);
+    Polydim::examples::Parallel_Elliptic_PCC_2D::program_utilities::export_performance(config, performance, exportCsvFolder);
+
+    Gedim::Profiler::StopTime("ComputeMethodPerformance");
+    Gedim::Output::PrintStatusProgram("ComputeMethodPerformance");
+  }
+
+  Gedim::MpiParallelEnvironment::Finalize();
+
+  return EXIT_SUCCESS;
 }
