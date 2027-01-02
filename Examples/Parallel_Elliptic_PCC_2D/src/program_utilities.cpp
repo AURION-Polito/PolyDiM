@@ -27,7 +27,7 @@ unsigned int Polydim::examples::Parallel_Elliptic_PCC_2D::test::Patch_Test::orde
 namespace program_utilities
 {
 // ***************************************************************************
-std::unique_ptr<Polydim::examples::Parallel_Elliptic_PCC_2D::test::I_Test> create_test(const Polydim::examples::Elliptic_PCC_2D::Program_configuration &config)
+std::unique_ptr<Polydim::examples::Parallel_Elliptic_PCC_2D::test::I_Test> create_test(const Polydim::examples::Parallel_Elliptic_PCC_2D::Program_configuration &config)
 {
     switch (config.TestType())
     {
